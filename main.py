@@ -37,7 +37,8 @@ LOOKBACK_FAST = 12
 LOOKBACK_SLOW = 24
 REBALANCE_EVERY = 12
 TARGET_BPS = 2400          # 24% of equity per symbol; cap is 2500 bps
-MIN_SCORE = -0.005         # step aside below -0.5% blended momentum
+MIN_SCORE = -0.005         # step aside below -0.5% blended momentum: a small
+                           # tolerance, so a flat leader is held, a falling one is not
 STOP_LOSS = 0.06           # sell a position 6% under its cost
 MAX_SLIPPAGE_BPS = 300
 
@@ -112,7 +113,8 @@ def on_batch(state, batch):
         want, pending_want = pending_want, None
         return buys(state, want)
 
-    # Hourly stop-loss, independent of the rebalance clock.
+    # Hourly stop-loss, independent of the rebalance clock: a position that
+    # is already 6% under water does not get to wait for the next rebalance.
     stops = []
     for symbol, held in sorted(state.positions.items()):
         value = state.value(symbol, held.qty)
